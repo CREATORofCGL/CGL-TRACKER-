@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>CGL Tracker</title>
+<meta name="claude:search" content="A study tracker and practice site for the SSC CGL exam. Log daily study hours, record mock test scores, practise timed questions in Maths, Reasoning, English and GK with OMR-style bubbles, keep an error notebook and tick off syllabus topics. Works like an exam-prep planner app.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f5f8;--card:#fff;--ink:#1b2a4a;--mut:#6a7690;--line:#d9dfe9;--blue:#2f5bea;--ok:#1f8a5b;--bad:#c23b3b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1626;--card:#18223a;--ink:#e6ebf7;--mut:#93a0be;--line:#2b3a5c;--blue:#7d9bff;--ok:#4cc58b;--bad:#ff7b7b}}
+:root[data-theme="dark"]{--bg:#0f1626;--card:#18223a;--ink:#e6ebf7;--mut:#93a0be;--line:#2b3a5c;--blue:#7d9bff;--ok:#4cc58b;--bad:#ff7b7b}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Public Sans",system-ui,sans-serif}
+main{max-width:640px;margin:0 auto;padding:12px 14px 40px}
+h1{font-size:22px;font-weight:800;margin:6px 0 10px}
+h2{font-size:17px;margin:0 0 8px}
+nav{display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px}
+nav button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px;border-radius:20px;font:inherit;font-size:14px;font-weight:600}
+nav button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.c{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
+.big{font-size:44px;font-weight:800;line-height:1}
+.mut{color:var(--mut);font-size:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+input,select,textarea{font:inherit;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
+label{font-size:13px;color:var(--mut);display:block}
+.btn{background:var(--blue);color:#fff;border:0;padding:11px 16px;border-radius:8px;font:inherit;font-weight:700}
+.btn.alt{background:none;color:var(--ink);border:1px solid var(--line)}
+.x{background:none;border:0;color:var(--bad);font-size:14px;padding:4px}
+.bars{display:flex;gap:8px;align-items:flex-end;height:90px}
+.bars div{flex:1;text-align:center;font-size:11px;color:var(--mut)}
+.bars i{display:block;background:var(--blue);border-radius:4px 4px 0 0;min-height:2px}
+.pb{height:8px;background:var(--line);border-radius:4px;overflow:hidden}.pb i{display:block;height:100%;background:var(--blue)}
+.opt{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--bg);border:1px solid var(--line);color:var(--ink);padding:10px 12px;border-radius:10px;margin-bottom:8px;font:inherit}
+.bub{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center;font-size:13px;font-weight:700}
+.opt.ok{border-color:var(--ok)}.opt.ok .bub{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.no{border-color:var(--bad)}.opt.no .bub{background:var(--bad);border-color:var(--bad);color:#fff}
+.q{font-size:18px;font-weight:600;margin:6px 0 14px}
+.t{font-weight:800;color:var(--blue)}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:10px;background:var(--line)}
+.ck{display:flex;gap:10px;align-items:center;padding:6px 0;font-size:15px}.ck input{width:20px;height:20px}
+</style></head><body><main>
+<div class="row" style="justify-content:space-between"><h1>CGL tracker</h1><div id="who"></div></div><nav id="nav"></nav><div id="v"></div>
+</main>
+<script>
+const SEC={M:'Maths',R:'Reasoning',E:'English',G:'GK'};
+const SYL={M:['Number system','Percentage','Ratio and proportion','Profit and loss','Simple and compound interest','Time and work','Time, speed, distance','Algebra','Geometry','Mensuration','Trigonometry','Data interpretation'],
+R:['Series','Coding-decoding','Analogy','Classification','Blood relations','Direction sense','Syllogism','Venn diagrams','Clock and calendar','Matrix and puzzles'],
+E:['Error spotting','Fill in the blanks','Cloze test','Reading comprehension','Para jumbles','Synonyms and antonyms','Idioms and phrases','One-word substitution','Active and passive voice','Direct and indirect speech'],
+G:['History','Polity','Geography','Economy','General science','Static GK','Current affairs','Awards and sports','Books and authors']};
+const BANK={
+M:[['What is 15% of 240?',['32','36','38','40'],1],['Two numbers are in the ratio 3:5 and their sum is 160. The larger number is:',['60','80','100','120'],2],['Cost price 500, selling price 600. Profit percent is:',['10','15','20','25'],2],['A can finish a job in 10 days and B in 15 days. Together they finish it in:',['5 days','6 days','7.5 days','8 days'],1],['54 km/h in m/s is:',['12','15','18','20'],1],['Simple interest on 2000 at 5% per year for 3 years is:',['250','300','350','400'],1],['Average of the first 10 natural numbers is:',['5','5.5','6','6.5'],1],['25² − 24² equals:',['1','25','49','50'],2],['An item marked 800 is sold at 20% discount. Selling price is:',['600','620','640','660'],2],['LCM of 12 and 18 is:',['24','36','54','72'],1]],
+R:[['Find the next term: 2, 6, 12, 20, 30, ?',['40','42','44','46'],1],['Odd one out:',['Apple','Mango','Potato','Banana'],2],['If CAT is coded 24 (sum of letter positions), DOG is coded:',['24','26','28','30'],1],['Pointing to a man, a woman says, “He is the son of my mother’s only son.” The man is her:',['Brother','Nephew','Uncle','Cousin'],1],['A man walks 5 km north, turns right and walks 3 km, turns right again and walks 5 km. How far is he from the start?',['3 km','5 km','8 km','13 km'],0],['Find the next term: 1, 4, 9, 16, 25, ?',['30','34','36','49'],2],['The angle between the clock hands at 3:00 is:',['60°','75°','90°','120°'],2],['Book : Read :: Food : ?',['Cook','Eat','Buy','Plate'],1],['If the 5th of a month is a Monday, the 20th of that month is a:',['Sunday','Monday','Tuesday','Wednesday'],2],['Find the next term: 3, 6, 12, 24, ?',['36','42','48','54'],2]],
+E:[['Synonym of “abundant”:',['Scarce','Plentiful','Rare','Tiny'],1],['Antonym of “brave”:',['Bold','Cowardly','Fearless','Heroic'],1],['She ___ to school every day.',['go','goes','going','gone'],1],['One word for “a lover of books”:',['Bibliophile','Philanthropist','Misanthrope','Pedant'],0],['Neither of the boys ___ present.',['were','are','was','have been'],2],['“A piece of cake” means:',['Very easy','Very tasty','Very costly','Very rare'],0],['He is good ___ mathematics.',['in','at','on','with'],1],['Passive voice of “She writes a letter.”',['A letter was written by her.','A letter is written by her.','A letter is being written by her.','A letter has been written by her.'],1],['Choose the correct spelling:',['Occurence','Occurrence','Ocurrence','Occurrance'],1],['She is ___ honest woman.',['a','an','the','no article'],1]],
+G:[['Capital of Australia:',['Sydney','Melbourne','Canberra','Perth'],2],['Article 21 of the Indian Constitution protects:',['Right to equality','Right to life and personal liberty','Freedom of religion','Right against exploitation'],1],['First President of India:',['Jawaharlal Nehru','Rajendra Prasad','S. Radhakrishnan','Sardar Patel'],1],['The Battle of Plassey was fought in:',['1757','1764','1857','1761'],0],['The Red Planet is:',['Venus','Mars','Jupiter','Mercury'],1],['The Constitution of India came into effect on:',['15 August 1947','26 November 1949','26 January 1950','2 October 1950'],2],['Deficiency of which vitamin causes scurvy?',['Vitamin A','Vitamin B1','Vitamin C','Vitamin D'],2],['The Reserve Bank of India was established in:',['1935','1947','1949','1950'],0],['SI unit of force:',['Joule','Newton','Pascal','Watt'],1],['“The Discovery of India” was written by:',['M. K. Gandhi','Jawaharlal Nehru','Rabindranath Tagore','S. Radhakrishnan'],1]]};
+const K='cgl_v1',PK='cgl_users';let S={},tab='Home',P=null,U=null,K2='';
+const rd=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+const users=()=>rd(PK)||[];
+const save=()=>{try{localStorage.setItem(K2,JSON.stringify(S))}catch(e){}};
+function login(n){n=String(n||'').trim().slice(0,30);if(!n)return;const id=n.toLowerCase(),us=users();K2=K+'_'+id;let d=rd(K2);
+if(!d&&!us.length)d=rd(K);
+if(!us.some(u=>u.id==id)){us.push({id,n});try{localStorage.setItem(PK,JSON.stringify(us))}catch(e){}}
+S=Object.assign({exam:'2027-07-01',goal:7,logs:{},mocks:[],errors:[],syl:{},quiz:[]},d||{});U={id,n};
+try{localStorage.setItem('cgl_last',id)}catch(e){}
+save();tab='Home';P=null;go()}
+function logout(){U=null;P=null;clearInterval(iv);try{localStorage.removeItem('cgl_last')}catch(e){}go()}
+function loginView(){const us=users();return`<div class="c"><h2>Who’s studying?</h2><label>Your name</label><input id="un" maxlength="30" placeholder="Type any name" onkeydown="if(event.key=='Enter')login(this.value)"><button class="btn" style="margin-top:10px" onclick="login($('#un').value)">Start</button><div class="mut" style="margin-top:8px">No password. Type the same name again on this device to get your progress back.</div></div>${us.length?`<div class="c"><h2>On this device</h2><div class="row">${us.map(u=>`<button class="btn alt" data-n="${esc(u.n)}" onclick="login(this.dataset.n)">${esc(u.n)}</button>`).join('')}</div></div>`:''}`}
+const $=s=>document.querySelector(s);
+const fmt=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>fmt(new Date());
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const tot=o=>o?Object.values(o).reduce((a,b)=>a+(+b||0),0):0;
+const dt=s=>new Date(s+'T00:00');
+const keys=Object.keys(SEC);
+const V={
+Home(){const t=today(),d=Math.ceil((dt(S.exam)-dt(t))/864e5);let st=0,c=dt(t);if(!tot(S.logs[t]))c.setDate(c.getDate()-1);while(tot(S.logs[fmt(c)])>0){st++;c.setDate(c.getDate()-1)}
+let bars='',mx=S.goal;const w=[];for(let i=6;i>=0;i--){const x=dt(t);x.setDate(x.getDate()-i);const h=tot(S.logs[fmt(x)]);w.push([x.toLocaleDateString('en',{weekday:'short'}).slice(0,2),h]);mx=Math.max(mx,h)}
+bars=w.map(a=>`<div><i style="height:${a[1]/mx*70}px"></i>${a[0]}<br>${a[1]||''}</div>`).join('');
+const pr=keys.map(k=>{const n=SYL[k].filter(x=>S.syl[k+x]).length,p=Math.round(n/SYL[k].length*100);return`<div style="margin:8px 0"><div class="row" style="justify-content:space-between"><span>${SEC[k]}</span><span class="mut">${n}/${SYL[k].length}</span></div><div class="pb"><i style="width:${p}%"></i></div></div>`}).join('');
+const m=S.mocks[S.mocks.length-1];
+return`<div class="c"><div class="row" style="justify-content:space-between"><div><div class="big">${d>0?d:0}</div><div class="mut">days to target date</div></div><div style="width:150px"><label>Target date</label><input type="date" value="${S.exam}" onchange="S.exam=this.value;save();go()"></div></div></div>
+<div class="g2"><div class="c"><div class="big">${tot(S.logs[t])}<span class="mut" style="font-size:16px"> / ${S.goal}h</span></div><div class="mut">studied today</div></div><div class="c"><div class="big">${st}</div><div class="mut">day streak</div></div></div>
+<div class="c"><h2>Last 7 days (hours)</h2><div class="bars">${bars}</div><div style="margin-top:10px;max-width:150px"><label>Daily goal (hours)</label><input type="number" min="1" max="14" value="${S.goal}" onchange="S.goal=+this.value||7;save();go()"></div></div>
+<div class="c"><h2>Syllabus done</h2>${pr}</div>
+<div class="c"><h2>Latest mock</h2>${m?`<div class="big">${tot(m.s)}<span class="mut" style="font-size:16px"> / 200</span></div><div class="mut">${m.d} · ${keys.map(k=>SEC[k]+' '+m.s[k]).join(' · ')}</div>`:'<div class="mut">No mocks yet. Take one full mock and log it under Mocks.</div>'}</div>`},
+Log(){const t=today(),l=S.logs[t]||{};
+const ds=Object.keys(S.logs).sort().reverse().slice(0,7);
+return`<div class="c"><h2>Log study hours</h2><label>Date</label><input type="date" id="ld" value="${t}" onchange="loadLog()"><div class="g2" style="margin-top:10px">${keys.map(k=>`<div><label>${SEC[k]} (hours)</label><input type="number" step="0.5" min="0" max="14" id="l${k}" value="${l[k]||''}"></div>`).join('')}</div><button class="btn" style="margin-top:12px" onclick="saveLog()">Save hours</button></div>
+<div class="c"><h2>Recent days</h2>${ds.length?ds.map(d=>`<div class="row" style="justify-content:space-between;padding:4px 0"><span>${d}</span><span class="mut">${keys.map(k=>SEC[k][0]+' '+(S.logs[d][k]||0)).join('  ')}</span><b>${tot(S.logs[d])}h</b></div>`).join(''):'<div class="mut">Nothing logged yet.</div>'}</div>`},
+Mocks(){return`<div class="c"><h2>Add a mock</h2><div class="mut" style="margin-bottom:8px">Marks per section, out of 50 (25 questions × 2 marks, −0.5 per wrong answer). Confirm the pattern in the latest notification.</div><label>Date</label><input type="date" id="md" value="${today()}"><div class="g2" style="margin-top:10px">${keys.map(k=>`<div><label>${SEC[k]}</label><input type="number" step="0.5" max="50" id="m${k}"></div>`).join('')}</div><button class="btn" style="margin-top:12px" onclick="addMock()">Save mock</button></div>
+<div class="c"><h2>History</h2>${S.mocks.length?S.mocks.map((m,i)=>[m,i]).reverse().map(([m,i])=>`<div style="padding:8px 0;border-top:1px solid var(--line)"><div class="row" style="justify-content:space-between"><b>${tot(m.s)} / 200</b><span class="mut">${m.d}</span><button class="x" onclick="S.mocks.splice(${i},1);save();go()">Delete</button></div><div class="mut">${keys.map(k=>SEC[k]+' '+m.s[k]).join(' · ')}</div></div>`).join(''):'<div class="mut">No mocks logged.</div>'}</div>`},
+Practice(){if(P&&P.done)return res();if(P)return ques();
+return`<div class="c"><h2>Pick a section</h2><div class="g2">${keys.map(k=>`<button class="btn" onclick="start('${k}')">${SEC[k]}</button>`).join('')}</div><div class="mut" style="margin-top:10px">10 questions, one at a time. Each right answer gives +2, each wrong answer −0.5. Wrong answers go to your error notebook.</div></div>
+<div class="c"><h2>Past attempts</h2>${S.quiz.length?S.quiz.slice(-8).reverse().map(q=>`<div class="row" style="justify-content:space-between;padding:4px 0"><span>${q.d} · ${SEC[q.k]}</span><b>${q.sc}/20</b><span class="mut">${q.avg}s per question</span></div>`).join(''):'<div class="mut">None yet.</div>'}</div>`},
+Errors(){return`<div class="c"><h2>Add a note</h2><select id="es">${keys.map(k=>`<option value="${k}">${SEC[k]}</option>`).join('')}</select><textarea id="et" rows="3" placeholder="Question or rule you got wrong, and the fix" style="margin-top:8px"></textarea><button class="btn" style="margin-top:8px" onclick="addErr()">Save note</button></div>
+<div class="c"><h2>Notebook (${S.errors.length})</h2>${S.errors.length?S.errors.map((e,i)=>[e,i]).reverse().map(([e,i])=>`<div style="padding:10px 0;border-top:1px solid var(--line)"><span class="tag">${SEC[e.k]}</span> <span class="mut">${e.d}</span><div style="margin:6px 0">${esc(e.q)}</div>${e.a?`<div class="mut">You chose: ${esc(e.y)}</div><div style="color:var(--ok)">Correct: ${esc(e.a)}</div>`:''}<button class="x" onclick="S.errors.splice(${i},1);save();go()">Delete</button></div>`).join(''):'<div class="mut">Empty. Wrong practice answers land here automatically.</div>'}</div>`},
+Syllabus(){return keys.map(k=>`<div class="c"><h2>${SEC[k]}</h2>${SYL[k].map(x=>`<label class="ck" style="color:var(--ink);font-size:15px"><input type="checkbox" ${S.syl[k+x]?'checked':''} onchange="S.syl['${k+x}']=this.checked;save()">${x}</label>`).join('')}</div>`).join('')}};
+function ques(){const q=P.qs[P.i],a=P.ans[P.i];
+return`<div class="c"><div class="row" style="justify-content:space-between"><span class="tag">${SEC[P.k]} · ${P.i+1}/${P.qs.length}</span><span class="t" id="tm">0s</span></div><div class="q">${esc(q[0])}</div>${q[1].map((o,j)=>`<button class="opt ${a==null?'':j==q[2]?'ok':j==a?'no':''}" ${a==null?'':'disabled'} onclick="pick(${j})"><span class="bub">${'ABCD'[j]}</span>${esc(o)}</button>`).join('')}<div class="row" style="margin-top:8px">${a==null?`<button class="btn alt" onclick="pick(-1)">Skip</button>`:`<button class="btn" onclick="nextQ()">${P.i==P.qs.length-1?'See result':'Next'}</button>`}<button class="x" onclick="P=null;go()">Quit</button></div></div>`}
+function res(){let c=0,w=0,s=0,tt=0;P.qs.forEach((q,i)=>{const a=P.ans[i];tt+=P.tm[i]||0;if(a==null||a<0)s++;else if(a==q[2])c++;else w++});const sc=c*2-w*.5;
+return`<div class="c"><h2>${SEC[P.k]} result</h2><div class="big">${sc}<span class="mut" style="font-size:16px"> / 20</span></div><div class="mut" style="margin:8px 0">${c} right · ${w} wrong · ${s} skipped · ${w+c?Math.round(c/(c+w)*100):0}% accuracy · ${Math.round(tt/P.qs.length)}s per question</div><button class="btn" onclick="P=null;go()">Back to practice</button> <button class="btn alt" onclick="tab='Errors';P=null;go()">Open error notebook</button></div>`}
+function start(k){const qs=BANK[k].map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);P={k,qs,i:0,ans:[],tm:[],t0:Date.now()};go();tick()}
+let iv;function tick(){clearInterval(iv);iv=setInterval(()=>{const e=$('#tm');if(e&&P)e.textContent=Math.round((Date.now()-P.t0)/1000)+'s'},500)}
+function pick(j){const q=P.qs[P.i];P.tm[P.i]=Math.round((Date.now()-P.t0)/1000);P.ans[P.i]=j;
+if(j>=0&&j!=q[2]&&!S.errors.some(e=>e.q==q[0]))S.errors.push({k:P.k,q:q[0],y:q[1][j],a:q[1][q[2]],d:today()});
+if(j<0)nextQ();else{save();go()}}
+function nextQ(){if(P.i==P.qs.length-1){let c=0,w=0,tt=0;P.qs.forEach((q,i)=>{const a=P.ans[i];tt+=P.tm[i]||0;if(a>=0&&a!=null){a==q[2]?c++:w++}});S.quiz.push({k:P.k,d:today(),sc:c*2-w*.5,avg:Math.round(tt/P.qs.length)});save();P.done=true;clearInterval(iv)}else{P.i++;P.t0=Date.now()}go()}
+function saveLog(){const d=$('#ld').value,o={};keys.forEach(k=>o[k]=+$('#l'+k).value||0);S.logs[d]=o;save();go()}
+function loadLog(){const l=S.logs[$('#ld').value]||{};keys.forEach(k=>$('#l'+k).value=l[k]||'')}
+function addMock(){const s={};keys.forEach(k=>s[k]=+$('#m'+k).value||0);S.mocks.push({d:$('#md').value,s});S.mocks.sort((a,b)=>a.d<b.d?-1:1);save();go()}
+function addErr(){const t=$('#et').value.trim();if(!t)return;S.errors.push({k:$('#es').value,q:t,d:today()});save();go()}
+function go(){$('#who').innerHTML=U?`<span class="mut">${esc(U.n)}</span> <button class="x" style="color:var(--blue)" onclick="logout()">Switch</button>`:'';
+if(!U){$('#nav').innerHTML='';$('#v').innerHTML=loginView();return}
+$('#nav').innerHTML=Object.keys(V).map(t=>`<button class="${t==tab?'on':''}" onclick="tab='${t}';go()">${t}</button>`).join('');$('#v').innerHTML=V[tab]();window.scrollTo(0,0)}
+let lu=null;try{lu=localStorage.getItem('cgl_last')}catch(e){}
+const lp=users().find(u=>u.id==lu);if(lp)login(lp.n);else go();
+</script></body></html>
